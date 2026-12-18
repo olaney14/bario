@@ -1,4 +1,5 @@
-﻿using SDL3;
+﻿using bario.Render;
+using SDL3;
 using Serilog;
 using System;
 using System.Collections.Generic;
@@ -40,6 +41,10 @@ namespace bario {
 
 			SDL.GetTextureSize(texture, out float width, out float height);
 			return new Texture(texture, (int)width, (int)height);
+		}
+
+		public static Texture LoadFromFile(string path, RenderContext ctx) {
+			return LoadFromFile(path, ctx.Device.Renderer);
 		}
 	
 		public static unsafe Texture FromPixels(IntPtr renderer, uint[] pixels, int width, int height, SDL3.SDL.PixelFormat format) {

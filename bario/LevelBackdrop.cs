@@ -1,4 +1,5 @@
-﻿using SDL3;
+﻿using bario.Render;
+using SDL3;
 using System;
 using System.Collections.Generic;
 using System.Text;
@@ -12,11 +13,11 @@ namespace bario {
 
 		private Random random;
 
-		public void Render(RenderContext ctx, Level level) {
+		public void Render(RenderPass pass, Level level) {
 			random = new Random(seed);
 
-			ctx.ClearColor(backgroundFill);
-			DrawPropsInRange(ctx);
+			pass.ClearColor(backgroundFill);
+			DrawPropsInRange(pass);
 		}
 
 		private float SeededRandom(int seed) {
@@ -38,14 +39,14 @@ namespace bario {
 			return rand * (max - min) + min;
 		}
 
-		private void DrawPropsInRange(RenderContext ctx) {
+		private void DrawPropsInRange(RenderPass pass) {
 			foreach (BackgroundProp prop in props) {
-				float start = MathF.Floor(ctx.Camera.Left / prop.frequency) * prop.frequency;
-				float end = MathF.Ceiling(ctx.Camera.Right / prop.frequency) * prop.frequency;
+				float start = MathF.Floor(pass.Camera!.Left / prop.frequency) * prop.frequency;
+				float end = MathF.Ceiling(pass.Camera!.Right / prop.frequency) * prop.frequency;
 
 				for (float x = start; x <= end; x += prop.frequency) {
 					float y = MathF.Round(SeededRandom((int)x * 11, prop.yMin, prop.yMax));
-					ctx.DrawTexture(prop.texture, new(x, y));
+					pass.DrawTexture(prop.texture, new(x, y));
 				}
 			}
 		}

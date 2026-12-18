@@ -1,4 +1,5 @@
-﻿using bario.Tiles;
+﻿using bario.Render;
+using bario.Tiles;
 using Serilog.Debugging;
 using System;
 using System.Collections.Generic;
@@ -33,6 +34,7 @@ namespace bario {
 		public string TextureSheet { get; private set; } = "bario";
 
 		public Vec2 Pos { get; set; } = new(0, 0);
+		public Vec2 PreviousPos { get; private set; } = new(0, 0);
 		public Vec2 Velocity { get; set; }
 
 		private int frame = 0;
@@ -62,13 +64,34 @@ namespace bario {
 		public bool editorControls = false;
 
 		public static void RegisterTextures(RenderContext ctx) {
-			Texture bario = Texture.LoadFromFile("res/textures/bario.png", ctx.Renderer);
+			Texture bario = Texture.LoadFromFile("res/textures/bario.png", ctx.Device.Renderer);
 			TextureRegistry.Register(bario, "bario");
 		}
 
-		public void Render(RenderContext ctx) {
+		public void BeginFixedUpdate() {
+			PreviousPos = Pos;
+		}
+
+		public Vec2 GetRenderPosition(float interpolation) {
+			return PreviousPos + (Pos - PreviousPos) * interpolation;
+		}
+
+		public void Render(RenderPass pass, float interpolation) {
 			Texture texture = TextureRegistry.GetTexture(TextureSheet);
-			ctx.DrawTextureFlipped(texture, new(16 * frame, 0), new(16, 18), Pos.Round() + TextureOffset, !facing, false);
+			Vec2 sourcePosition = new(16 * frame, 0);
+			Vec2 sourceSize = new(16, 18);
+			Vec2 destinationPosition = GetRenderPosition(interpolation) + TextureOffset;
+			Vec2 destinationSize = sourceSize;
+
+			pass.DrawTextureFlipped(
+				texture,
+				destinationPosition,
+				destinationSize,
+				sourcePosition,
+				sourceSize,
+				!facing,
+				false
+			);
 		}
 
 		const float EPSILON = 0.001f;

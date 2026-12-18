@@ -1,4 +1,5 @@
-﻿using SDL3;
+﻿using bario.Render;
+using SDL3;
 using System;
 using System.Collections.Generic;
 using System.Text;
@@ -10,13 +11,14 @@ namespace bario {
 
 		public Level Level { get; private set; }
 		public Player Player { get; private set; }
+		public Camera Camera { get; private set; } = new Camera(new Vec2(0, 0), new Vec2(FRAME_WIDTH, FRAME_HEIGHT));
 
 		private readonly RenderContext ctx;
 
 		public bool shouldExit = false;
 
 		private IntPtr renderTexture;
-		public Editor editor;
+		public Editor Editor { get; private set; }
 
 		public Game(RenderContext ctx) {
 			this.ctx = ctx;
@@ -25,7 +27,7 @@ namespace bario {
 			Level.RegisterLevelTextures(ctx);
 
 			renderTexture = SDL.CreateTexture(
-				ctx.Renderer,
+				ctx.Device.Renderer,
 				SDL.PixelFormat.RGBA8888,
 				SDL.TextureAccess.Target,
 				FRAME_WIDTH,
@@ -36,49 +38,65 @@ namespace bario {
 
 			Level = new Level();
 			Player = new Player(Level);
-			editor = new Editor(ctx, Level);
+			Editor = new Editor(ctx, Level);
 		}
 
-		public void Update(double dt, Input input, RenderContext ctx) {
+		public void Update(double dt, Input input) {
+			Player.BeginFixedUpdate();
+			Camera.BeginFixedUpdate();
 			Player.Update(input);
-			ctx.Camera.Update(Player, Level, dt);
-			editor.Update(input, ctx);
+			Camera.Update(Player, Level, dt);
+			Editor.Update(input, Camera);
 		}
 
-		public void Render(Input input) {
-			// Render to lower-res texture
-			SDL.SetRenderTarget(ctx.Renderer, renderTexture);
+		public void Render(Input input, float interpolation) {
+			//// Render to lower-res texture
+			//SDL.SetRenderTarget(ctx.Renderer, renderTexture);
 
-			SDL.SetRenderDrawColor(ctx.Renderer, 0, 0, 0, 255);
-			SDL.RenderClear(ctx.Renderer);
+			//SDL.SetRenderDrawColor(ctx.Renderer, 0, 0, 0, 255);
+			//SDL.RenderClear(ctx.Renderer);
 
-			Level.Render(ctx);
-			Player.Render(ctx);
+			//Level.Render(ctx);
+			//Player.Render(ctx);
 
-			editor.Render(input, ctx);
+			//editor.Render(input, ctx);
 
-			// Render scaled texture to window
-			SDL.GetWindowSize(ctx.Window, out int windowWidth, out int windowHeight);
+			//// Render scaled texture to window
+			//SDL.GetWindowSize(ctx.Window, out int windowWidth, out int windowHeight);
 
-			int scaleX = windowWidth / FRAME_WIDTH;
-			int scaleY = windowHeight / FRAME_HEIGHT;
-			ctx.SetPixelScale(Math.Max(1, Math.Min(scaleX, scaleY)));
+			//int scaleX = windowWidth / FRAME_WIDTH;
+			//int scaleY = windowHeight / FRAME_HEIGHT;
+			//ctx.SetPixelScale(Math.Max(1, Math.Min(scaleX, scaleY)));
 
-			int scaledWidth = FRAME_WIDTH * ctx.PixelScale;
-			int scaledHeight = FRAME_HEIGHT * ctx.PixelScale;
-			int offsetX = (windowWidth - scaledWidth) / 2;
-			int offsetY = (windowHeight - scaledHeight) / 2;
-			// Console.WriteLine($"{scaledWidth}, {scaledHeight}, {scaleX}, {scaleY}");
+			//int scaledWidth = FRAME_WIDTH * ctx.PixelScale;
+			//int scaledHeight = FRAME_HEIGHT * ctx.PixelScale;
+			//int offsetX = (windowWidth - scaledWidth) / 2;
+			//int offsetY = (windowHeight - scaledHeight) / 2;
+			//// Console.WriteLine($"{scaledWidth}, {scaledHeight}, {scaleX}, {scaleY}");
 
-			SDL.FRect dest = RenderContext.CreateFRect(offsetX, offsetY, scaledWidth, scaledHeight);
+			//SDL.FRect dest = RenderContext.CreateFRect(offsetX, offsetY, scaledWidth, scaledHeight);
 
-			SDL.SetRenderTarget(ctx.Renderer, IntPtr.Zero);
-			SDL.RenderClear(ctx.Renderer);
+			//SDL.SetRenderTarget(ctx.Renderer, IntPtr.Zero);
+			//SDL.RenderClear(ctx.Renderer);
 
-			SDL.SetTextureScaleMode(renderTexture, SDL.ScaleMode.Nearest);
-			SDL.RenderTexture(ctx.Renderer, renderTexture, IntPtr.Zero, dest);
+			//SDL.SetTextureScaleMode(renderTexture, SDL.ScaleMode.Nearest);
+			//SDL.RenderTexture(ctx.Renderer, renderTexture, IntPtr.Zero, dest);
 
-			SDL.RenderPresent(ctx.Renderer);
+			//SDL.RenderPresent(ctx.Renderer);
+
+			ctx.BeginFrame(RenderContext.CreateColor(0, 0, 0, 255));
+
+			RenderPass world = ctx.BeginWorldPass(Camera, Camera.GetRenderPosition(interpolation));
+			Level.Render(world);
+			Player.Render(world, interpolation);
+			Editor.RenderWorld(input, world);
+			ctx.SubmitPass(world);
+
+			RenderPass ui = ctx.BeginUIPass();
+			Editor.RenderUI(input, ui);
+			ctx.SubmitPass(ui);
+
+			ctx.Present();
 		}
 	}
 }

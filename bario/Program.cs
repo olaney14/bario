@@ -1,4 +1,5 @@
-﻿using SDL3;
+﻿using bario.Render;
+using SDL3;
 using Serilog;
 
 namespace bario {
@@ -58,6 +59,8 @@ namespace bario {
 							input.MouseMoved(new(sdlEvent.Motion.X, sdlEvent.Motion.Y), new(sdlEvent.Motion.XRel, sdlEvent.Motion.YRel));
 						} else if (sdlEvent.Type == (uint)SDL.EventType.MouseWheel) {
 							input.Scrolled(new (sdlEvent.Wheel.X, sdlEvent.Wheel.Y));
+						} else if (sdlEvent.Type == (uint)SDL.EventType.WindowResized) {
+							ctx.OnResize(sdlEvent.Window.Data1, sdlEvent.Window.Data2);
 						}
 					}
 
@@ -70,7 +73,7 @@ namespace bario {
 
 					// Events
 					while (accumulator >= PHYSICS_STEP) {
-						game.Update(PHYSICS_STEP, input, ctx);
+						game.Update(PHYSICS_STEP, input);
 						accumulator -= PHYSICS_STEP;
 
 						// on 144hz, render is called more often than update so "just-presses" are ignored sometimes
@@ -78,7 +81,8 @@ namespace bario {
 						input.Update();
 					}
 
-					game.Render(input);
+					float interpolation = (float)(accumulator / PHYSICS_STEP);
+					game.Render(input, interpolation);
 				}
 			
 				return 0;
