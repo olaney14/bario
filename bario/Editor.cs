@@ -1,5 +1,7 @@
 ﻿using bario.Render;
+using bario.Save;
 using bario.Tiles;
+using Serilog;
 using System;
 using System.Collections.Generic;
 
@@ -8,7 +10,7 @@ namespace bario {
 		public bool active = false;
 		public int selectedTileId = 1;
 
-		private readonly Level level;
+		private LevelHandle level;
 		private bool showPickBlockScreen = false;
 
 		// Separate viewports: the UI pass and the world pass can have different
@@ -19,6 +21,10 @@ namespace bario {
 		private List<Tile> tileCache = [];
 		private int hoveringTileId = -1;
 		private float pickBlockScrollOffset = 0f;
+		private bool levelDirty = true;
+		private string? saveAs = null;
+		private IntPtr windowHandle;
+		private Player player;
 
 		const float PANEL_X = 4f;
 		const float PANEL_Y = 4f;
@@ -30,12 +36,14 @@ namespace bario {
 		const float HOVER_SCALE = 1.25f;
 		const float SCROLL_SPEED = 8f;
 
-		public Editor(RenderContext ctx, Level level) {
+		public Editor(RenderContext ctx, LevelHandle level, Player player) {
 			Texture placement = Texture.LoadFromFile("res/textures/placement.png", ctx);
 			TextureRegistry.Register(placement, "placement");
 			Texture frame = Texture.LoadFromFile("res/textures/selectedTileFrame.png", ctx);
 			TextureRegistry.Register(frame, "selectedTileFrame");
 			this.level = level;
+			windowHandle = ctx.Device.Window;
+			this.player = player;
 		}
 
 		// ---------------------------------------------------------------- Update
@@ -74,10 +82,36 @@ namespace bario {
 
 			if (input.GetMouseButtonPressed(MouseButton.Left)) {
 				if (TileRegistry.GetTileByID(selectedTileId) is Tile tile) {
-					level.TileMap.Foreground.SetTile(tileX, tileY, tile.RegistryID);
+					level.Current.TileMap.Foreground.SetTile(tileX, tileY, tile.RegistryID);
+					levelDirty = true;
 				}
 			} else if (input.GetMouseButtonPressed(MouseButton.Right)) {
-				level.TileMap.Foreground.ClearTile(tileX, tileY);
+				level.Current.TileMap.Foreground.ClearTile(tileX, tileY);
+				levelDirty = true;
+			}
+
+			// Save
+			if (levelDirty && input.CtrlCombo(SDL3.SDL.Keycode.S)) {
+				if (saveAs is not null) {
+					SaveLevel(saveAs);
+					Log.Information("Saved level as " + saveAs);
+				} else {
+					FileDialogs.ShowSave(windowHandle, path => {
+						if (path is null) { Log.Information("Save cancelled"); return; }
+						SaveLevel(path);
+						saveAs = path;
+						Log.Information("Saved level as " + path);
+					});
+				}
+			}
+
+			// Open
+			if (input.CtrlCombo(SDL3.SDL.Keycode.O)) {
+				FileDialogs.ShowOpen(windowHandle, path => {
+					if (path is null) { Log.Information("Open cancelled"); return; }
+					Log.Information("Loading level from " + path);
+					LoadLevel(path);
+				});
 			}
 		}
 
@@ -223,6 +257,21 @@ namespace bario {
 				pass.DrawFilledRect(new(trackX, PANEL_Y), new(2f, trackHeight), RenderContext.CreateColor(40, 40, 40, 255));
 				pass.DrawFilledRect(new(trackX, thumbY), new(2f, thumbHeight), RenderContext.CreateColor(160, 160, 160, 255));
 			}
+		}
+
+		//private const string LEVEL_PREFIX = "res/levels/";
+
+		private void SaveLevel(string where) {
+			string name = Path.GetFileNameWithoutExtension(where);
+			if (name is null) { return; } // invalid path
+			LevelFile data = LevelSerializer.LevelConverter.ToFile(level.Current.TileMap, name);
+			LevelSerializer.Save(where, data);
+		}
+
+		private void LoadLevel(string where) {
+			LevelFile data = LevelSerializer.Load(where);
+			TileMap map = LevelSerializer.LevelConverter.FromFile(data);
+			level.LoadNew(new Level(map));
 		}
 	}
 }

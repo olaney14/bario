@@ -14,18 +14,29 @@ namespace bario {
 		public LevelBackdrop Backdrop { get; private set; }
 
 		public Level() {
-			// test
-			Backdrop = new LevelBackdrop.BackdropBuilder()
-				.WithBackgroundFill(Common.RGB(0, 0, 0))
-				.WithProp(new("tree", 48, 64))
-				.WithProp(new LevelBackdrop.BackgroundProp("cloud", -32, 103).WithRandomYOffset(16))
-				.Build();
-
+			Backdrop = new LevelBackdrop.BackdropBuilder().Build();
 			TileMap = new();
+		}
+
+		public Level(TileMap map) {
+			Backdrop = new LevelBackdrop.BackdropBuilder().Build();
+			TileMap = map;
+		}
+
+		public static Level DebugLevel() {
+			Level level = new Level {
+				Backdrop = new LevelBackdrop.BackdropBuilder()
+					.WithBackgroundFill(Common.RGB(0, 0, 0))
+					.WithProp(new("tree", 48, 64))
+					.WithProp(new LevelBackdrop.BackgroundProp("cloud", -32, 103).WithRandomYOffset(16))
+					.Build()
+			};
 
 			for (int x = 0; x < 16; x++) {
-				TileMap.Foreground.SetTile(x, 2, "smile");
+				level.TileMap.Foreground.SetTile(x, 2, "smile");
 			}
+
+			return level;
 		}
 
 		public void Update() {
@@ -80,6 +91,18 @@ namespace bario {
 			Texture tree = Texture.LoadFromFile("res/textures/tree.png", ctx);
 			TextureRegistry.Register(tree, "tree");
 			TextureRegistry.Register(Texture.LoadFromFile("res/textures/cloud.png", ctx), "cloud");
+		}
+	}
+
+	public class LevelHandle {
+		public Level Current { get; private set; }
+
+		public LevelHandle(Level level) {
+			Current = level;
+		}
+
+		public void LoadNew(Level level) {
+			Current = level;
 		}
 	}
 }

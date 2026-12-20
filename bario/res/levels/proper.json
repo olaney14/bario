@@ -1,0 +1,29 @@
+{
+  "version": 1,
+  "name": "proper",
+  "chunkSize": 16,
+  "pallete": [
+    "smile"
+  ],
+  "layers": {
+    "Background": {
+      "chunks": []
+    },
+    "Foreground": {
+      "chunks": [
+        {
+          "x": 0,
+          "y": 0,
+          "tiles": [
+            32,
+            0,
+            16,
+            1,
+            208,
+            0
+          ]
+        }
+      ]
+    }
+  }
+}

@@ -52,6 +52,13 @@ namespace bario.Tiles {
 			return 0;
 		}
 
+		public static int? TryGetID(string name) {
+			if (registryIDs.TryGetValue(name, out int ix)) {
+				return ix;
+			}
+			return null;
+		}
+
 		public static Tile ErrorTile() {
 #if DEBUG
 			if (tiles[0] is null || tiles[0]!.RegistryName != "error") {

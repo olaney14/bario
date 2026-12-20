@@ -12,6 +12,8 @@ namespace bario.Tiles {
 		private readonly Dictionary<(int cx, int cy), Chunk> chunks = [];
 		private readonly Dictionary<(int x, int y), TileInstanceData> instanceData = [];
 
+		public string Name { get; private set; } = "unnamed";
+
 		private class Chunk {
 			public readonly int[] tiles = new int[CHUNK_SIZE * CHUNK_SIZE];
 
@@ -120,6 +122,23 @@ namespace bario.Tiles {
 
 			// Optionally remove the chunk if it's now entirely empty
 			if (IsChunkEmpty(chunk)) chunks.Remove((cx, cy));
+		}
+
+		public void SetName(string name) {
+			Name = name;
+		}
+
+		// Yields for every non-empty tile
+		// With no guaranteed order
+		public IEnumerable<(int lx, int ly, int cx, int cy, int id)> EnumerateTilesByChunk() {
+			foreach (((int cx, int cy), Chunk chunk) in chunks) {
+				for (int y = 0; y < CHUNK_SIZE; y++) {
+					for (int x = 0; x < CHUNK_SIZE; x++) {
+						int tileId = chunk.Get(x, y);
+						yield return (x, y, cx, cy, tileId);
+					}
+				}
+			}
 		}
 
 		public IEnumerable<(int x, int y, Tile tile)> GetTilesInRange(

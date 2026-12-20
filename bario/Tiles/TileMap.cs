@@ -15,6 +15,8 @@ namespace bario.Tiles {
 		public TileMap() {
 			Background = new TileLayer();
 			Foreground = new TileLayer();
+			Background.SetName("Background");
+			Foreground.SetName("Foreground");
 		}
 
 		public TileLayer GetLayer(TileMapLayer layer) => layer switch {

@@ -23,7 +23,7 @@ namespace bario.Render {
 			return PreviousPosition + (Position - PreviousPosition) * interpolation;
 		}
 
-		public void Update(Player player, Level level, double dt) {
+		public void Update(Player player, LevelHandle level, double dt) {
 			Vec2 goalPlayerScreen = Size / 2;
 			Position = player.Pos - goalPlayerScreen + player.Size / 2;
 		}

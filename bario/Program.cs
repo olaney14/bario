@@ -64,6 +64,8 @@ namespace bario {
 						}
 					}
 
+					FileDialogs.Pump();
+
 					// Separate update and render step
 					double currentTime = Common.GetTime();
 					double frameTime = Math.Min(currentTime - previousTime, MAX_FRAME_TIME);

@@ -9,7 +9,7 @@ namespace bario {
 		public const int FRAME_WIDTH = 320;
 		public const int FRAME_HEIGHT = 180;
 
-		public Level Level { get; private set; }
+		public LevelHandle Level { get; private set; }
 		public Player Player { get; private set; }
 		public Camera Camera { get; private set; } = new Camera(new Vec2(0, 0), new Vec2(FRAME_WIDTH, FRAME_HEIGHT));
 
@@ -24,7 +24,7 @@ namespace bario {
 			this.ctx = ctx;
 
 			Player.RegisterTextures(ctx);
-			Level.RegisterLevelTextures(ctx);
+			bario.Level.RegisterLevelTextures(ctx);
 
 			renderTexture = SDL.CreateTexture(
 				ctx.Device.Renderer,
@@ -36,9 +36,9 @@ namespace bario {
 			SDL.SetTextureScaleMode(renderTexture, SDL.ScaleMode.PixelArt);
 			SDL.GetTextureSize(renderTexture, out float w, out float h);
 
-			Level = new Level();
+			Level = new LevelHandle(bario.Level.DebugLevel());
 			Player = new Player(Level);
-			Editor = new Editor(ctx, Level);
+			Editor = new Editor(ctx, Level, Player);
 		}
 
 		public void Update(double dt, Input input) {
@@ -87,7 +87,7 @@ namespace bario {
 			ctx.BeginFrame(RenderContext.CreateColor(0, 0, 0, 255));
 
 			RenderPass world = ctx.BeginWorldPass(Camera, Camera.GetRenderPosition(interpolation));
-			Level.Render(world);
+			Level.Current.Render(world);
 			Player.Render(world, interpolation);
 			Editor.RenderWorld(input, world);
 			ctx.SubmitPass(world);

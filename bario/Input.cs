@@ -163,5 +163,13 @@ namespace bario {
 		public void Scrolled(Vec2 scrollDelta) {
 			this.scrollDelta = scrollDelta;
 		}
+
+		public bool ShiftCombo(SDL.Keycode key) {
+			return (GetKeyPressed(SDL.Keycode.LShift) || GetKeyPressed(SDL.Keycode.RShift)) && GetKeyJustPressed(key);
+		}
+
+		public bool CtrlCombo(SDL.Keycode key) {
+			return (GetKeyPressed(SDL.Keycode.LCtrl) || GetKeyPressed(SDL.Keycode.RCtrl)) && GetKeyJustPressed(key);
+		}
 	}
 }

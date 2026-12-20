@@ -6,7 +6,7 @@ using System.Collections.Generic;
 using System.Text;
 
 namespace bario {
-	public class Player(Level level) {
+	public class Player(LevelHandle level) {
 		public const float GRAVITY_UP = 0.08f;
 		public const float GRAVITY_DOWN = 0.14f;
 		public const float MAX_FALL = 1.4f;
@@ -57,7 +57,7 @@ namespace bario {
 				return new() { min = Pos, max = Pos + Size };
 			}
 		}
-		public Level Level { get; private set; } = level;
+		public LevelHandle Level { get; private set; } = level;
 		public bool grounded = false;
 		public int z = 0;
 		public bool facing = true; // True : Left, False : Right
@@ -112,7 +112,7 @@ namespace bario {
 				Velocity += new Vec2(0f, MathF.Min(gravity, MAX_FALL));
 			}
 
-			Level.MoveAndSlide(this);
+			Level.Current.MoveAndSlide(this);
 
 			Animate();
 		}
@@ -189,8 +189,8 @@ namespace bario {
 			int topTileY = (int)MathF.Floor(Pos.y / 16f);
 
 			for (int tileY = handTileY; tileY >= topTileY; tileY--) {
-				bool solidHere = Level.TileMap.GetTileSolid(wallTileX, tileY);
-				bool solidAbove = Level.TileMap.GetTileSolid(wallTileX, tileY - 1);
+				bool solidHere = Level.Current.TileMap.GetTileSolid(wallTileX, tileY);
+				bool solidAbove = Level.Current.TileMap.GetTileSolid(wallTileX, tileY - 1);
 
 				if (!solidHere || solidAbove) continue;
 
