@@ -104,7 +104,7 @@ namespace bario {
 
 			float max = (Level.Current.TileMap.TileMaxY * 16f) + 500f;
 			if (Pos.y > max) {
-				KillPlayer();
+				Kill();
 			}
 
 			CheckJump(input);
@@ -122,7 +122,7 @@ namespace bario {
 			Animate();
 		}
 
-		public void KillPlayer() {
+		public void Kill() {
 			Pos = new(0f);
 			Velocity = new(0f);
 		}
