@@ -9,6 +9,11 @@ namespace bario.Tiles {
 		public const int EMPTY_TILE_ID = -1;
 		public const int CHUNK_SIZE = 16;
 
+		public int TileMinX { get; private set; }
+		public int TileMaxX { get; private set; }
+		public int TileMinY { get; private set; }
+		public int TileMaxY { get; private set; }
+
 		private readonly Dictionary<(int cx, int cy), Chunk> chunks = [];
 		private readonly Dictionary<(int x, int y), TileInstanceData> instanceData = [];
 
@@ -97,6 +102,11 @@ namespace bario.Tiles {
 		public void SetTile(int x, int y, int registryId) {
 			var (cx, cy, lx, ly) = Decompose(x, y);
 			GetOrCreateChunk(cx, cy).Set(lx, ly, registryId);
+
+			TileMinX = Math.Min(x, TileMinX);
+			TileMaxX = Math.Max(x, TileMaxX);
+			TileMinY = Math.Min(y, TileMinY);
+			TileMaxY = Math.Max(y, TileMaxY);
 		}
 
 		public bool SetTile(int x, int y, Tile tile) {

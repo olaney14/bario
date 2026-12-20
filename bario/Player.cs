@@ -101,7 +101,12 @@ namespace bario {
 				EditorControls(input);
 				return;
 			}
-			
+
+			float max = (Level.Current.TileMap.TileMaxY * 16f) + 500f;
+			if (Pos.y > max) {
+				KillPlayer();
+			}
+
 			CheckJump(input);
 			CheckWalk(input);
 			CheckLedge(input);
@@ -115,6 +120,11 @@ namespace bario {
 			Level.Current.MoveAndSlide(this);
 
 			Animate();
+		}
+
+		public void KillPlayer() {
+			Pos = new(0f);
+			Velocity = new(0f);
 		}
 
 		private void EditorControls(Input input) {

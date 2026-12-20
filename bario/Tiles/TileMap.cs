@@ -12,6 +12,30 @@ namespace bario.Tiles {
 		public TileLayer Background { get; private set; }
 		public TileLayer Foreground { get; private set; }
 
+		public int TileMinX {
+			get {
+				return Math.Min(Background.TileMinX, Foreground.TileMinX);
+			}
+		}
+
+		public int TileMaxX {
+			get {
+				return Math.Max(Background.TileMaxX, Foreground.TileMaxX);
+			}
+		}
+
+		public int TileMinY {
+			get {
+				return Math.Min(Background.TileMinY, Foreground.TileMinY);
+			}
+		}
+
+		public int TileMaxY {
+			get {
+				return Math.Max(Background.TileMaxY, Foreground.TileMaxY);
+			}
+		}
+
 		public TileMap() {
 			Background = new TileLayer();
 			Foreground = new TileLayer();
