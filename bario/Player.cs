@@ -6,7 +6,7 @@ using System.Collections.Generic;
 using System.Text;
 
 namespace bario {
-	public class Player(LevelHandle level) {
+	public class Player(Game game) {
 		public const float GRAVITY_UP = 0.08f;
 		public const float GRAVITY_DOWN = 0.14f;
 		public const float MAX_FALL = 1.4f;
@@ -52,12 +52,14 @@ namespace bario {
 		public Vec2 Size { get; private set; } = new(12, 14);
 		public Vec2 TextureOffset { get; set; } = new(-2f, -4f);
 		public Vec2 Center { get { return Pos + Size / 2f; } }
+
 		public Collision.AABB Collider {
 			get {
 				return new() { min = Pos, max = Pos + Size };
 			}
 		}
-		public LevelHandle Level { get; private set; } = level;
+
+		public Game Game { get; private set; } = game;
 		public bool grounded = false;
 		public int z = 0;
 		public bool facing = true; // True : Left, False : Right
@@ -102,7 +104,7 @@ namespace bario {
 				return;
 			}
 
-			float max = (Level.Current.TileMap.TileMaxY * 16f) + 500f;
+			float max = (Game.Level.Current.TileMap.TileMaxY * 16f) + 500f;
 			if (Pos.y > max) {
 				Kill();
 			}
@@ -117,7 +119,7 @@ namespace bario {
 				Velocity += new Vec2(0f, MathF.Min(gravity, MAX_FALL));
 			}
 
-			Level.Current.MoveAndSlide(this);
+			Game.Level.Current.MoveAndSlide(this);
 
 			Animate();
 		}
@@ -199,8 +201,8 @@ namespace bario {
 			int topTileY = (int)MathF.Floor(Pos.y / 16f);
 
 			for (int tileY = handTileY; tileY >= topTileY; tileY--) {
-				bool solidHere = Level.Current.TileMap.GetTileSolid(wallTileX, tileY);
-				bool solidAbove = Level.Current.TileMap.GetTileSolid(wallTileX, tileY - 1);
+				bool solidHere = Game.Level.Current.TileMap.GetTileSolid(wallTileX, tileY);
+				bool solidAbove = Game.Level.Current.TileMap.GetTileSolid(wallTileX, tileY - 1);
 
 				if (!solidHere || solidAbove) continue;
 

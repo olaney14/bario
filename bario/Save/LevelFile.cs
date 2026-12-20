@@ -13,6 +13,9 @@ namespace bario.Save {
 		public int Version { get; set; } = CurrentVersion;
 		public string Name { get; set; } = "untitled";
 		public int ChunkSize { get; set; } = 16;
+		public string? song = null;
+		public float songVolume = 1f;
+		public float songSpeed = 1f;
 
 		// Per-level tile pallete
 		// Collect only used tiles
@@ -125,7 +128,6 @@ namespace bario.Save {
 			return output;
 		}
 
-		// https://claude.ai/chat/197e42fb-8816-3a5f-89a1-8dea4ab7d469
 		public static class LevelConverter {
 			public static LevelFile ToFile(Tiles.TileMap map, string levelName, int chunkSize = 16) {
 				LevelFile file = new() { Name = levelName, ChunkSize = chunkSize };
@@ -173,7 +175,7 @@ namespace bario.Save {
 				return file;
 			}
 
-			public static Tiles.TileMap FromFile(LevelFile file) {
+			public static Level FromFile(Game game, LevelFile file) {
 				Tiles.TileMap map = new();
 				int size = file.ChunkSize;
 
@@ -195,7 +197,7 @@ namespace bario.Save {
 					}
 				}
 
-				return map;
+				return new Level(game, map, file.song, file.songVolume, file.songSpeed);
 			}
 		}
 	}

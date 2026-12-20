@@ -9,6 +9,8 @@ namespace bario.Audio {
 	public readonly record struct SfxHandle(int Slot, int Generation);
 
 	public sealed class AudioSystem : IDisposable {
+		public const string MUSIC_FOLDER = "res/audio/music/";
+
 		const int SFX_VOICES = 32;
 		const string TAG_MUSIC = "music";
 		const string TAG_SFX = "sfx";
@@ -74,6 +76,10 @@ namespace bario.Audio {
 		public void LoadAudio(string name, string path) {
 			if (audioCache.ContainsKey(name)) { return; }
 			audioCache[name] = Mixer.LoadAudio(mixer, path, true);
+		}
+
+		public bool IsAudioPresent(string name) {
+			return audioCache.ContainsKey(name);
 		}
 
 		public void PlayMusic(string name, float volume = 1f, float speed = 1f, float fadeSeconds = 0.5f, bool loop = true) {

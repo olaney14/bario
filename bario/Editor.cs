@@ -10,6 +10,8 @@ namespace bario {
 		public bool active = false;
 		public int selectedTileId = 1;
 
+		public Game Game { get; private set; }
+
 		private LevelHandle level;
 		private bool showPickBlockScreen = false;
 
@@ -36,14 +38,15 @@ namespace bario {
 		const float HOVER_SCALE = 1.25f;
 		const float SCROLL_SPEED = 8f;
 
-		public Editor(RenderContext ctx, LevelHandle level, Player player) {
+		public Editor(RenderContext ctx, Game game) {
 			Texture placement = Texture.LoadFromFile("res/textures/placement.png", ctx);
 			TextureRegistry.Register(placement, "placement");
 			Texture frame = Texture.LoadFromFile("res/textures/selectedTileFrame.png", ctx);
 			TextureRegistry.Register(frame, "selectedTileFrame");
-			this.level = level;
+			level = game.Level;
 			windowHandle = ctx.Device.Window;
-			this.player = player;
+			player = game.Player;
+			Game = game;
 		}
 
 		// ---------------------------------------------------------------- Update
@@ -270,8 +273,8 @@ namespace bario {
 
 		private void LoadLevel(string where) {
 			LevelFile data = LevelSerializer.Load(where);
-			TileMap map = LevelSerializer.LevelConverter.FromFile(data);
-			level.LoadNew(new Level(map));
+			Level newLevel = LevelSerializer.LevelConverter.FromFile(Game, data);
+			level.LoadNew(newLevel);
 		}
 	}
 }

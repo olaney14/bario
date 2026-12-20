@@ -1,4 +1,5 @@
-﻿using bario.Render;
+﻿using bario.Audio;
+using bario.Render;
 using bario.Tiles;
 using System;
 using System.Collections.Generic;
@@ -12,19 +13,31 @@ namespace bario {
 		//private List<int> tiles = [];
 		public TileMap TileMap { get; private set; }
 		public LevelBackdrop Backdrop { get; private set; }
+		public Game Game { get; private set; }
 
-		public Level() {
+		public string? Song { get; private set; } = null;
+		public float SongVolume { get; private set; } = 1f;
+		public float SongSpeed { get; private set; } = 1f;
+
+		private bool initialized = false;
+
+		public Level(Game game) {
 			Backdrop = new LevelBackdrop.BackdropBuilder().Build();
 			TileMap = new();
+			Game = game;
 		}
 
-		public Level(TileMap map) {
+		public Level(Game game, TileMap map, string? song = null, float volume = 1f, float speed = 1f) {
 			Backdrop = new LevelBackdrop.BackdropBuilder().Build();
 			TileMap = map;
+			Song = song;
+			SongVolume = volume;
+			SongSpeed = speed;
+			Game = game;
 		}
 
-		public static Level DebugLevel() {
-			Level level = new Level {
+		public static Level DebugLevel(Game game) {
+			Level level = new Level(game) {
 				Backdrop = new LevelBackdrop.BackdropBuilder()
 					.WithBackgroundFill(Common.RGB(0, 0, 0))
 					.WithProp(new("tree", 48, 64))
@@ -37,6 +50,40 @@ namespace bario {
 			}
 
 			return level;
+		}
+
+		public void SetSongSpeed(float speed) {
+			SongSpeed = speed;
+			if (initialized && Song is not null) {
+				Game.Audio.PlayMusic(Song, SongVolume, SongSpeed);
+			}
+		}
+
+		public void SetSongVolume(float volume) {
+			SongVolume = volume;
+			if (initialized && Song is not null) {
+				Game.Audio.PlayMusic(Song, SongVolume, SongSpeed);
+			}
+		}
+
+		public void SetSong(string newSong) {
+			Song = newSong;
+			if (initialized && Song is not null) {
+				Game.Audio.PlayMusic(Song, SongVolume, SongSpeed);
+			}
+		}
+
+		public void OnLoad() {
+			if (Song is not null) {
+				if (!Game.Audio.IsAudioPresent(Song)) {
+					string path = AudioSystem.MUSIC_FOLDER + Song;
+					Game.Audio.LoadAudio(Song, path);
+				}
+
+				Game.Audio.PlayMusic(Song, SongVolume, SongSpeed);
+			}
+
+			initialized = true;
 		}
 
 		public void Update() {
